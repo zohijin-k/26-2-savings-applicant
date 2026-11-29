@@ -81,7 +81,7 @@ PYTHONIOENCODING=utf-8 PYTHONUTF8=1 python -m demo.fixtures.make_samples
 
 > **보존 사본 — 실행하지 않습니다.** 이 저장소의 백엔드·엔진(`demo/backend`, `engine`, `engine_v2`)은 분리 당시 사본입니다(담당자 인증 없음, 파일 이름만 보는 fixture, 11-26 이후 안전장치 없음). 신청자 화면은 officer 백엔드(8000)에 연결합니다 — [README](../README.md).
 
-아래는 분리 당시의 기동 기록입니다. 지금은 26-2-savings-officer 백엔드를 띄우고 이 저장소에서는 `demo/frontend`만 실행합니다(README §1).
+아래는 분리 당시의 기동 기록입니다. 지금은 26-2-savings-officer 백엔드를 띄우고 이 저장소에서는 `demo/frontend`만 실행합니다(루트 [README](../README.md)의 '프런트 실행').
 
 터미널 2개가 필요하다. **백엔드는 반드시 저장소 루트에서** 띄운다 — 그래야
 `engine/` 을 import 할 수 있다.

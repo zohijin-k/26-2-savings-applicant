@@ -4,6 +4,8 @@
 
 본인인증 데모 → 원본 서식 작성·서명 → 서류 업로드·제출 → 접수증·마이페이지를 제공하는 신청자 전용 화면입니다. 실제 본인인증 서비스는 연결되지 않았습니다. 담당자 목록과 심사는 [officer](https://github.com/zohijin-k/26-2-savings-officer)에서 엽니다.
 
+> **인수인계 시작점: [26-2-capstone handoff](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/README.md).** 저장소 4개의 역할, 기준 버전, 아키텍처, 안전장치, 실행·검증, 남은 제한을 정리했습니다.
+
 ## 저장소 역할과 연결 실행
 
 | 저장소 | 현재 역할 |
@@ -13,7 +15,7 @@
 | [applicant](https://github.com/zohijin-k/26-2-savings-applicant) | 두배적금 신청자 프런트 |
 | [youth](https://github.com/zohijin-k/26-2-youth) | 취업지원패키지·범용 청년사업의 독립 백엔드 + 신청자·담당자 프런트 |
 
-이 저장소의 주 실행 대상은 `demo/frontend`입니다. 두배적금은 **officer의 백엔드 하나(8000)**를 사용하며 applicant(5173)와 officer(5174)가 그 API·DB를 공유합니다. 여기 보존된 백엔드는 officer의 소유자·담당자 인증 미들웨어와 동일한 서비스가 아니므로 연결 실행 기준으로 사용하지 않습니다. youth는 독립 백엔드입니다.
+이 저장소의 주 실행 대상은 `demo/frontend`입니다. 두배적금은 **officer의 백엔드 하나(8000)**를 사용하며 applicant(5173)와 officer(5174)가 그 API·DB를 공유합니다. 여기 보존된 `demo/backend`·`engine*`는 분리 당시의 사본으로 **실행하지 않습니다**: `/api/officer/*`에 담당자 인증이 없고, 시연 고정 판독(fixture)이 파일 이름만으로 결과를 내며, 11-26 이후 판독 안전장치(스캔 초본 자동 PASS 제한, 판독 실행 격리, 작업량 한도, 글자층·화면 일치 확인 등)가 없습니다. 최신 백엔드는 officer입니다. youth는 독립 백엔드입니다.
 
 ## 프런트 실행
 
@@ -41,7 +43,7 @@ officer의 `.env`에는 `OFFICER_PASSWORD`·`OFFICER_SESSION_SECRET`이 필요�
 
 ## OCR·Document AI와 심사 경계
 
-일반 문서의 구현 체인은 **fixture → 조건부 JBAI → LocalOcr → PDF text → 상용 스텁**입니다. [`demo/backend/ocr/`](demo/backend/ocr/__init__.py)가 순서를 정하고, [`engine_v2/`](engine_v2/README.md)가 OCR·분류·문서별 필드 추출, `engine/`과 백엔드 규칙이 자격·제출 판정을 담당합니다. Document AI의 필드·좌표·신뢰도 추출과 규칙 판정, 담당자 최종 판단은 구분합니다. Upstage 계층은 실제 연동 완료가 아닌 스텁입니다.
+이 화면이 쓰는 판독은 officer 백엔드의 것입니다. 일반 문서의 구현 체인은 **fixture(서버에서 항상 꺼짐) → 조건부 JBAI → LocalOcr → PDF text → 상용 스텁**입니다. [officer `demo/backend/ocr/`](https://github.com/zohijin-k/26-2-savings-officer/blob/main/demo/backend/ocr/__init__.py)가 순서를 정하고, [officer `engine_v2/`](https://github.com/zohijin-k/26-2-savings-officer/blob/main/engine_v2/README.md)가 OCR·분류·문서별 필드 추출, `engine/`과 백엔드 규칙이 자격·제출 판정을 담당합니다. Document AI의 필드·좌표·신뢰도 추출과 규칙 판정, 담당자 최종 판단은 구분합니다. Upstage 계층은 실제 연동 완료가 아닌 스텁입니다.
 
 로컬 기본 선택은 own입니다. 현재 코드는 **기본 선택에서 모델이 없을 때** easyocr를 선택하지만 easyocr는 기본 requirements에 설치되지 않습니다. 명시한 `ENGINE_V2_OCR=own`의 모델 누락·해시·추론 오류를 다른 엔진으로 대체하지 않습니다. 자동 대체를 설치 성공이나 정확도 보장으로 설명하지 않습니다. 아래 명령은 선택한 own 모델을 다운로드·검증하므로, 로컬 OCR을 시험할 때만 별도로 실행합니다.
 
@@ -64,7 +66,7 @@ python -c "from engine_v2.tools.fetch_own_models import verify_models; verify_mo
 
 담당자 결정·메모는 `expected_revision`, 일괄 처리는 `expected_revisions`를 보내는 Review CAS(compare-and-swap)를 사용합니다. 오래된 revision은 충돌로 처리하며 전체 심사 내용을 덮어쓰지 않습니다. 제출 후 문서 변경 잠금과 트랜잭션 회귀도 유지합니다. 세션은 단일 프로세스 가정을 포함하므로 다중 worker 안전성을 보장하지 않습니다.
 
-이 화면은 담당자 CAS를 대신하지 않습니다. youth 영수증은 canonical `PAYMENT_RECEIPT`에 대해 OCR·Document AI 없이 수동 검토하며 두배적금 응답 계약과 다릅니다. [youth P1–P19](https://github.com/zohijin-k/26-2-youth/blob/main/docs/phase7-policy-decisions.md)는 미결 상태와 현재 판정을 유지합니다. JBAI는 키·허용 플래그를 켜면 이미지 외부 전송이 가능한 별도 옵션이며 기관 승인 완료로 취급하지 않습니다.
+이 화면은 담당자 CAS를 대신하지 않습니다. youth 영수증은 canonical `PAYMENT_RECEIPT`에 대해 OCR·Document AI 없이 수동 검토하며 두배적금 응답 계약과 다릅니다. [youth 정책표](https://github.com/zohijin-k/26-2-youth/blob/main/docs/phase7-policy-decisions.md)의 사업 판정 정책 행은 미결이며 현재 youth 판정을 유지합니다(OCR 기술 행 P7·P13·P14·P18·P19는 11-27 공통 OCR 동기화로 youth에도 들어감). JBAI는 키·허용 플래그를 켜면 이미지 외부 전송이 가능한 별도 옵션이며 기관 승인 완료로 취급하지 않습니다.
 
 ## 검증
 
@@ -108,7 +110,7 @@ Phase 8 [#17](https://github.com/zohijin-k/26-2-savings-applicant/pull/17)의 �
 
 ## 버전과 release-manifest
 
-README 정리 직전 확인한 최신 코드 main은 [`a3baa5efe948800568c645c7736f2839f2af3e07`](https://github.com/zohijin-k/26-2-savings-applicant/commit/a3baa5efe948800568c645c7736f2839f2af3e07)입니다. 문서 전용 병합 이후의 현재 main SHA는 [GitHub main 조회](https://api.github.com/repos/zohijin-k/26-2-savings-applicant/commits/main) 또는 아래 명령으로 확인합니다. 문서 커밋 SHA와 코드 검증 기준 SHA를 혼동하지 않습니다.
+11-23 README 정리 직전 확인한 코드 main은 [`a3baa5efe948800568c645c7736f2839f2af3e07`](https://github.com/zohijin-k/26-2-savings-applicant/commit/a3baa5efe948800568c645c7736f2839f2af3e07)입니다. 문서 전용 병합 이후의 현재 main SHA는 [GitHub main 조회](https://api.github.com/repos/zohijin-k/26-2-savings-applicant/commits/main) 또는 아래 명령으로 확인합니다. 문서 커밋 SHA와 코드 검증 기준 SHA를 혼동하지 않습니다. 그 뒤 프런트 변경 PR #21, #22, #24–#26(11-24~11-26)이 병합됐습니다. 현재 기준 버전은 [인수인계 안내](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/README.md#3-기준-버전-이-문서를-쓴-시점의-main)를 봅니다.
 
 ```bash
 git rev-parse HEAD

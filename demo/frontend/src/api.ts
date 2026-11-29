@@ -494,6 +494,8 @@ export function uploadDocumentWithProgress(
     const settle = () => signal?.removeEventListener('abort', abort)
 
     xhr.open('POST', `/api/applications/${id}/documents`)
+    // 120초: 서버 판독 대기 시한(ocr_gate MAX_QUEUE_WAIT_SECONDS=90초)보다 길어야 한다. 시한 뒤에는 서버의 처리 결과를 다시 확인한다
+    // (slotChange — 서버는 시작한 판독을 끝까지 저장한다, OCR_DISCONNECT_STOPS_READ 기본 꺼짐).
     xhr.timeout = 120000
     xhr.ontimeout = () => { settle(); reject(new DOMException('Response timeout', 'TimeoutError')) }
     xhr.upload.onprogress = (event) => {

@@ -77,7 +77,7 @@ npm run build
 python3 - <<'NODE_TESTS'
 from pathlib import Path
 import subprocess
-roots = ['tests', 'src/lib', 'src/forms', 'src/pages/officer']
+roots = ['tests', 'src/lib', 'src/forms']
 files = sorted(str(f) for root in roots for f in Path(root).glob('*.test.ts'))
 assert files, 'No Node tests found'
 subprocess.run(['node', '--test', *files], check=True)

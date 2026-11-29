@@ -1,6 +1,11 @@
 """데모 사이트 백엔드 엔트리.
 
-기동 (저장소 루트에서):
+**보존 사본 — 실행하지 않는다.** 분리 당시(2026-11 초)의 백엔드다. `/api/officer/*`에 담당자 인증이 없고, fixture 판독이
+파일 이름만으로 고정 결과(검증 생략 → 자동 적합)를 내며, 11-26 이후 판독 안전장치가 없다. 신청자 화면(demo/frontend)은
+26-2-savings-officer 백엔드(8000)에 연결한다. 현재 백엔드: 두배적금 26-2-savings-officer, 취업지원패키지 26-2-youth
+(capstone handoff/README.md, handoff/09 §5).
+
+당시 기동 방법(기록용, 실행하지 않는다):
     uvicorn demo.backend.main:app --reload --port 8000
 
 `demo.backend`는 패키지로 동작한다. 루트에서 띄워야 engine_adapter가 저장소

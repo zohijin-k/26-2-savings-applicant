@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "official_development_repository": "https://github.com/zohijin-k/26-2-capstone",
-  "source_commit": "3e1e5f8144bc2f8443dd57d0824a42c9e7b4b088",
+  "source_commit": "a3e3ead33d8e53eb216928015c21b3e57f56dd23",
   "source_path": "apps/savings-applicant",
-  "source_git_tree": "6a3e66b3f099782c6642471bdc55d3c2e08e7a87",
-  "source_full_tree_sha256": "8f775992658912e07cc7783be9215b0662ac8481023c9df544a136b72b1f789b",
-  "normalized_tree_sha256": "9991c41b9a2a555d87026b3ae5e4db9fd59af8a3fb90d9034d27349fa7abe8d1",
+  "source_git_tree": "689278941070e7786876a57687f3b155194a4cc2",
+  "source_full_tree_sha256": "adbab705c21dd740aa76ac7c2488d38cf754b1b45ed9cf96105c6a745d51d91a",
+  "normalized_tree_sha256": "a255a11fc4e40b8a543e87bd77bc5ee40e137232327564aaee272809177aa421",
   "normalization": "Exclude only root README.md for standalone navigation adaptation; all other tracked source files, modes and bytes must agree. Additional snapshot metadata and applicant CI are declared separately.",
   "compatibility_differences": {
     "modified": [
@@ -21,5 +21,12 @@
   "preserve_branch": "preserve/pre-final-sync-20261201",
   "deployment_performed": false,
   "rights_status": "RIGHTS_REVIEW_PENDING",
-  "delivery_status": "DELIVERY_PENDING"
+  "delivery_status": "DELIVERY_PENDING",
+  "previous_sync_main": "bf212773e6868ff8e844ce63256e803f345a305e",
+  "previous_source_commit": "3e1e5f8144bc2f8443dd57d0824a42c9e7b4b088",
+  "verified_preserve_branches": {
+    "preserve/pre-final-sync-20261201": "0f8f548f9bcfa639fe0acf48eeb77a25ccc6be25"
+  },
+  "sync_date_kst": "2026-12-02",
+  "sync_scope": "Only app changes since capstone 7f283c67 / PR58; previous preservation provenance retained"
 }

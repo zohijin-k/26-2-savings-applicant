@@ -14,6 +14,7 @@ import {
   type FormLayout,
   type Identity,
   type Program,
+  type UploadedDocument,
 } from '../api.ts'
 import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import CalendarDateInput from '../components/CalendarDateInput.tsx'
@@ -47,6 +48,7 @@ type ConfirmRequest = {
   description: string
   confirmLabel: string
   tone?: 'primary' | 'danger'
+  original?: UploadedDocument
   resolve: (confirmed: boolean) => void
 }
 
@@ -462,12 +464,14 @@ export default function PdfFormsWorkspace({
         if (!isCurrent()) return
         const scan = checklist.items.find((item) => item.slot_key === 'admin_info_consent')?.documents[0]
         if (scan && !(await askConfirm({
-          title: '온라인 작성으로 바꾸시겠습니까?',
-          description: '올린 스캔본은 제출되지 않습니다.',
-          confirmLabel: '바꾸기',
+          title: '현재 스캔본을 삭제하고 온라인으로 작성하시겠습니까?',
+          description: `현재 서버에 저장된 ‘${scan.file_name}’을 삭제합니다. 다른 탭에서 바뀌었을 수 있으니 현재 원본을 먼저 확인해 주세요.`,
+          confirmLabel: '스캔본 삭제 후 전환',
+          tone: 'danger',
+          original: scan,
         }))) return
         if (!isCurrent()) return
-        if (scan) await deleteDocument(applicationId, scan.document_id)
+        if (scan) await deleteDocument(applicationId, scan.document_id, scan.document_version)
       }
       const checklist = await fetchChecklist(applicationId)
       if (!isCurrent()) return
@@ -1362,7 +1366,9 @@ export default function PdfFormsWorkspace({
           tone={confirmRequest.tone}
           onConfirm={() => answerConfirm(true)}
           onCancel={() => answerConfirm(false)}
-        />
+        >
+          {confirmRequest.original && <p><a href={confirmRequest.original.file_url} target="_blank" rel="noopener noreferrer">현재 스캔본 원본 확인: {confirmRequest.original.file_name}</a></p>}
+        </ConfirmDialog>
       )}
 
       {active?.mode === 'edit' && active.formNo === '서식5' && !readOnly && signatureTarget && createPortal(

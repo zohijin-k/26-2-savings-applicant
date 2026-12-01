@@ -1,3 +1,4 @@
+import { sameDocumentSource } from '../../lib/document-version.ts'
 /**
  * 3단계 서류 업로드. 제출은 4단계 "확인 및 제출"(FinalCheck.tsx)에서 한다.
  *
@@ -372,6 +373,7 @@ interface PendingPick {
 
 /** 방금 올린 파일의 이 기기 미리보기. 같은 서류가 목록에 있는 동안만 쓴다. */
 interface LocalPreview {
+  documentVersion?: string
   documentId: number
   url: string
   pdf: boolean
@@ -445,7 +447,7 @@ function SlotCard({
   const link = issuerLink(item)
   const criteria = [...new Set([item.issue_rule_label, ...item.notes.filter(isPeriodNote)].filter(Boolean))].map(humanDates).join(' · ')
   const findings = doc ? reuploadFindings(doc.findings) : []
-  const preview = doc && localPreview?.documentId === doc.document_id ? localPreview : null
+  const preview = doc && localPreview && sameDocumentSource({ document_id: localPreview.documentId, document_version: localPreview.documentVersion }, doc) ? localPreview : null
   const viewUrl = doc ? preview?.url ?? doc.file_url : ''
   const viewPdf = doc ? preview?.pdf ?? isPdfDocument(doc) : false
 
@@ -759,6 +761,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
   const dirty = useRef(false)
   /** 올리기를 시작할 때 그 칸에 있던 서류 id(없으면 null). 응답을 못 받은 요청이 실제로는 처리됐는지 가릴 때 쓴다. */
   const attempts = useRef(new Map<string, number | null>())
+  const attemptVersions = useRef(new Map<string, string | null>())
   const pickSeq = useRef(0)
   const queueRef = useRef(queue)
   const checkingRef = useRef(checking)
@@ -779,9 +782,9 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
       setChecklist(next)
       setReadiness(ready)
       setReadinessFailed(false)
-      const ids = new Set(next.items.flatMap((item) => item.documents.map((doc) => doc.document_id)))
+      const originals = next.items.flatMap((item) => item.documents)
       setLocalPreviews((current) => {
-        const kept = Object.entries(current).filter(([, preview]) => ids.has(preview.documentId))
+        const kept = Object.entries(current).filter(([, preview]) => originals.some((doc) => sameDocumentSource({ document_id: preview.documentId, document_version: preview.documentVersion }, doc)))
         return kept.length === Object.keys(current).length ? current : Object.fromEntries(kept)
       })
     }
@@ -860,6 +863,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
     abort.current = controller
     const label = labelOf(next.slotKey)
     attempts.current.set(next.id, checklistRef.current?.items.find((item) => item.slot_key === next.slotKey)?.documents[0]?.document_id ?? null)
+    attemptVersions.current.set(next.id, checklistRef.current?.items.find((item) => item.slot_key === next.slotKey)?.documents[0]?.document_version ?? null)
 
     void (async () => {
       setReadiness(null)
@@ -895,7 +899,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
       }
 
       const doc = uploaded
-      attempts.current.delete(next.id)
+      attempts.current.delete(next.id); attemptVersions.current.delete(next.id)
       const waited = Date.now() - (sentAt ?? Date.now())
       estimateHistory = rememberObservation(estimateHistory, {
         kind: next.kind,
@@ -909,7 +913,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
       })
       setLocalPreviews((current) => ({
         ...current,
-        [next.slotKey]: { documentId: doc.document_id, url: next.previewUrl, pdf: next.kind !== 'image' },
+        [next.slotKey]: { documentId: doc.document_id, documentVersion: doc.document_version, url: next.previewUrl, pdf: next.kind !== 'image' },
       }))
       setReplacing((current) => omit(current, next.slotKey))
       setDeclared((current) => omit(current, next.slotKey))
@@ -953,8 +957,8 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
       if (!active.current || version !== latestRequest.current) return
       setChecklist(next)
       const row = next.items.find((entry) => entry.slot_key === item.slotKey)
-      if (!row || slotChange(attempts.current.get(item.id) ?? null, row.documents) === 'changed') {
-        attempts.current.delete(item.id); dispatch({ type: 'clearSlot', slotKey: item.slotKey })
+      if (!row || slotChange(attempts.current.get(item.id) ?? null, row.documents, attemptVersions.current.get(item.id)) === 'changed') {
+        attempts.current.delete(item.id); attemptVersions.current.delete(item.id); dispatch({ type: 'clearSlot', slotKey: item.slotKey })
         setRecoveryNotice('서버의 서류 상태가 변경되었습니다. 원본과 결과를 확인해 주세요. 파일은 다시 전송하지 않았습니다.')
       } else { setRecoveryNotice('서버 목록을 확인했습니다. 재전송 전에 안내를 확인해 주세요.'); setRetryConfirm(item) }
     } catch (problem: unknown) { if (active.current) setRecoveryNotice(mutationError(problem, '서버 상태를 확인하지 못했습니다. 재전송하지 않았습니다. 잠시 후 다시 확인해 주세요.')) }
@@ -1036,7 +1040,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
 
   const applyContext = async (patch: Partial<DocContext>, docs: UploadedDocument[]) => {
     await runMutation('work-context', async () => {
-      for (const doc of docs) await deleteDocument(applicationId, doc.document_id)
+      for (const doc of docs) await deleteDocument(applicationId, doc.document_id, doc.document_version)
       await putDocContext(applicationId, { ...context, ...patch })
     }, setContextError, CONTEXT_FAILED_COPY)
     // 성공하면 서버 값이 곧 고른 값이고, 실패하면 서버 값으로 되돌아간다.
@@ -1353,7 +1357,7 @@ export default function DocumentUpload({ applicationId, onProgress, onBusyChange
                     disabled={queueBusy}
                     onClick={() => {
                       setLeftoverError('')
-                      void runMutation(doc.slot_key, async () => { await deleteDocument(applicationId, doc.document_id) }, setLeftoverError, REMOVE_FAILED_COPY)
+                      void runMutation(doc.slot_key, async () => { await deleteDocument(applicationId, doc.document_id, doc.document_version) }, setLeftoverError, REMOVE_FAILED_COPY)
                     }}
                   >
                     <Icon name="trash" size={18} />삭제

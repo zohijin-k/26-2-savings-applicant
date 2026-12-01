@@ -1,5 +1,30 @@
 # 두배적금 신청자 프런트엔드
 
+Capstone Team: **온잇(ON:IT)**.
+
+> 이 저장소는 프로젝트의 기존 분리 개발 이력 및 소스 출처를 보존하는 저장소입니다.
+> 최신 통합 개발·기술 인수인계 기준은 [26-2-capstone Monorepo](https://github.com/zohijin-k/26-2-capstone)입니다.
+> 전체 실행 소스는 Monorepo의 `apps/` 아래에 있으므로 **capstone 한 번의 clone으로 충분합니다.**
+
+이 저장소의 기존 역할은 **두배적금 신청자 프런트엔드** 개발입니다. 팀원 기여·PR·설계 자료·검증 증거와 기존 소스는 보존합니다.
+Monorepo 통합 당시 이 저장소의 출처 SHA는 [`a4fb1c59a9bcd321744e285111f1014e3b01088c`](https://github.com/zohijin-k/26-2-savings-applicant/commit/a4fb1c59a9bcd321744e285111f1014e3b01088c)이며,
+이후 이 README만 바뀐 main SHA와 구분합니다.
+
+현재 설치·실행·시험은 [공식 README 빠른 시작](https://github.com/zohijin-k/26-2-capstone#2-빠른-시작-macos-arm64-cpython-314-node-26에서-검증),
+[개발자 인수인계](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/README.md),
+[실행과 검증](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/06-run-and-verify.md)을 따릅니다.
+
+공식 Monorepo는 주민등록초본 자동 PASS를 보류하고, 확정 부적합 `FAIL`과 불확실·수동 검토 `NEEDS_REVIEW`를 구분합니다.
+사업별 Document AI 정책은 분리되며 담당자의 원본 검토가 필요합니다.
+실제 행정 운영·업무 시간 절감은 미검증이고, 실서류 일반화 성능은 미입증입니다. 모델·라이선스·기관 권리 검토도 미완료입니다.
+최신 안전장치와 정책은 [공식 검토 원칙](https://github.com/zohijin-k/26-2-capstone#4-개발자-문서와-검토-원칙)을 확인하세요.
+
+## 기존 분리 개발 기록 (통합 전 기준)
+
+아래 설명·실행 명령·시험 수치·버전은 **이 저장소에서 분리 개발하던 당시의 기록**입니다.
+현재 Monorepo의 실행 안내나 최신 성능·안전성 보장으로 해석하지 않습니다.
+과거의 저장소 간 연결 실행 절차는 이력 재현용이며 최신 시스템을 위해 개별 저장소를 추가 clone할 필요가 없습니다.
+
 이 프로젝트는 **전북대학교 캡스톤디자인 교과목에서 전북특별자치도청과 협력하여 수행한 학생 팀 프로젝트**입니다. 학교 수업의 일부로 실제 행정 업무의 기술적 개선을 탐구한 결과물이며, 도청 공식 운영 시스템으로 배포되었거나 운영 승인을 받은 서비스라는 뜻은 아닙니다.
 
 본인인증 데모 → 원본 서식 작성·서명 → 서류 업로드·제출 → 접수증·마이페이지를 제공하는 신청자 전용 화면입니다. 실제 본인인증 서비스는 연결되지 않았습니다. 담당자 목록과 심사는 [officer](https://github.com/zohijin-k/26-2-savings-officer)에서 엽니다.
@@ -8,9 +33,9 @@
 
 ## 저장소 역할과 연결 실행
 
-| 저장소 | 현재 역할 |
+| 저장소 | 통합 전 역할 |
 |---|---|
-| [capstone](https://github.com/zohijin-k/26-2-capstone) | 전체 안내·분리 전 코드와 이력 보관 |
+| [capstone](https://github.com/zohijin-k/26-2-capstone) | 통합 전 전체 안내·분리 전 코드와 이력 보관 (현재는 공식 Monorepo) |
 | [officer](https://github.com/zohijin-k/26-2-savings-officer) | 두배적금 공용 백엔드 + 담당자 프런트 |
 | [applicant](https://github.com/zohijin-k/26-2-savings-applicant) | 두배적금 신청자 프런트 |
 | [youth](https://github.com/zohijin-k/26-2-youth) | 취업지원패키지·범용 청년사업의 독립 백엔드 + 신청자·담당자 프런트 |
@@ -30,7 +55,7 @@ npm ci
 npm run dev -- --port 5173 --strictPort
 ```
 
-먼저 [officer 실행 안내](https://github.com/zohijin-k/26-2-savings-officer#readme)에 따라 그 저장소의 venv와 `.env`를 준비하고 아래 백엔드를 실행합니다.
+먼저 [officer 실행 안내](https://github.com/zohijin-k/26-2-savings-officer)에 따라 그 저장소의 venv와 `.env`를 준비하고 아래 백엔드를 실행합니다.
 
 ```bash
 # officer 저장소 루트, officer venv 활성화 상태
@@ -117,7 +142,7 @@ git rev-parse HEAD
 git ls-remote origin refs/heads/main
 ```
 
-[전체 release-manifest](https://github.com/zohijin-k/26-2-capstone#release-manifest)는 네 코드 기준 SHA와 검증 범위를 연결합니다. 전체 내부 `release-manifest.final.json`과 증거·소스 아카이브는 비공개로 보존하며 공개 링크를 만들지 않습니다.
+[통합 전 검증 기준과 release-manifest 기록](https://github.com/zohijin-k/26-2-capstone/blob/82c774d9d3e7678ccb5a648cc6d107bdcd3c6658/README.md#release-manifest)는 네 코드 기준 SHA와 검증 범위를 연결합니다. 전체 내부 `release-manifest.final.json`과 증거·소스 아카이브는 비공개로 보존하며 공개 링크를 만들지 않습니다.
 ## 개인정보·권리·검증 한계
 
 시험에는 합성 정보와 임시 DB·저장소만 사용합니다. 실서류·주민번호·OCR 원문·환경변수·쿠키·DB·업로드·모델·비공개 증거와 소스 스냅샷을 Git/PR에 올리지 않습니다. 마스킹이 원본 파일을 익명화한다는 뜻은 아닙니다. 실제 외부 OCR/LLM 호출과 실서류 정확도·신뢰도 보정, 최종 SHA 전체 브라우저 흐름, 다중 worker 세션·잠금은 이번 문서 검증으로 승인하지 않습니다.

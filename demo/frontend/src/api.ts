@@ -1,3 +1,5 @@
+import { validDocumentVersion, DOCUMENT_REFRESH_COPY } from './lib/document-version.ts'
+import { parseRetryAfter } from './lib/retry-after.ts'
 /** 백엔드 호출. vite dev 서버가 /api 를 :8000 으로 프록시한다. */
 
 import { FORM_FIELD_KEYS } from './forms/form-field-bindings.ts'
@@ -77,6 +79,8 @@ export interface Finding {
 export type DocStatus = 'UPLOADED' | 'REUPLOAD_REQUIRED'
 
 export interface UploadedDocument {
+  /** Missing on older cached metadata; destructive actions must first refresh. */
+  document_version?: string
   document_id: number
   slot_key: string
   file_name: string
@@ -235,11 +239,13 @@ export interface ApplicationStatus {
 export class ApiError extends Error {
   readonly status: number
   readonly detail?: string
-  constructor(message: string, status: number, detail?: string) {
+  readonly retryAfterSeconds: number | null
+  constructor(message: string, status: number, detail?: string, retryAfterSeconds: number | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -251,9 +257,9 @@ function serverDetail(data: unknown): string | undefined {
   return isCitizenSafe(raw) ? raw.trim() : undefined
 }
 
-function apiError(status: number, data: unknown, fallback: string): ApiError {
+function apiError(status: number, data: unknown, fallback: string, retryAfter: string | null = null): ApiError {
   const detail = serverDetail(data)
-  return new ApiError(detail ?? messageForStatus(status) ?? fallback, status, detail)
+  return new ApiError(detail ?? messageForStatus(status) ?? fallback, status, detail, parseRetryAfter(retryAfter))
 }
 
 /** 통신 자체가 실패하면(연결 끊김 등) 상태 0의 ApiError로 바꾼다. */
@@ -267,7 +273,7 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 }
 
 async function failure(res: Response, fallback: string): Promise<ApiError> {
-  return apiError(res.status, await res.json().catch(() => null), fallback)
+  return apiError(res.status, await res.json().catch(() => null), fallback, res.headers.get('Retry-After'))
 }
 
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
@@ -509,7 +515,7 @@ export function uploadDocumentWithProgress(
         data = JSON.parse(xhr.responseText)
       } catch { /* 본문이 JSON이 아니면 상태만으로 판단한다. */ }
       if (xhr.status >= 200 && xhr.status < 300 && data !== null) resolve(data as UploadedDocument)
-      else reject(apiError(xhr.status, data, UPLOAD_ERROR_COPY))
+      else reject(apiError(xhr.status, data, UPLOAD_ERROR_COPY, xhr.getResponseHeader?.('Retry-After') ?? null))
     }
     xhr.onerror = () => {
       settle()
@@ -532,10 +538,12 @@ export function uploadMerged(id: number, file: File) {
   return form<MergedUploadResult>(`/api/applications/${id}/documents`, body)
 }
 
-export const deleteDocument = (id: number, documentId: number) =>
-  json<{ deleted: string }>(`/api/applications/${id}/documents/${documentId}`, {
-    method: 'DELETE',
+export const deleteDocument = (id: number, documentId: number, documentVersion?: string) => {
+  if (!validDocumentVersion(documentVersion)) return Promise.reject(new ApiError(DOCUMENT_REFRESH_COPY, 428))
+  return json<{ deleted: string }>(`/api/applications/${id}/documents/${documentId}`, {
+    method: 'DELETE', headers: { 'If-Match': `"${documentVersion}"` },
   })
+}
 
 /** 제출 전 최종 확인. */
 export const fetchFinalCheck = (id: number) =>

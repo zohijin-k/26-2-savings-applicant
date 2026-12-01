@@ -147,9 +147,8 @@ export default function FinalCheck({ applicationId, onBack, onForms, onBeforeSub
   }
 
   const { check, forms, checklist } = data
-  const paperForms = { ...checklist.program.paper_forms, ...checklist.context.paper_forms }
-  // 스캔본으로 내기로 한 서식은 온라인 작성본이 없다. 스캔본은 아래 제출 서류에 들어 있다.
-  const writtenForms = forms.filter((form) => !paperForms[form.form_no])
+  // 프로그램의 paper_forms는 허용 옵션이다. 신청자가 실제 선택한 스캔 제출 서식만 온라인 목록에서 제외한다.
+  const writtenForms = forms.filter((form) => !checklist.context.paper_forms?.[form.form_no])
   const uploaded = checklist.items
     .filter((item) => item.documents.length > 0)
     .flatMap((item) => item.documents.map((doc) => ({ item, doc })))

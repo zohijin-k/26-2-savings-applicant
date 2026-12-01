@@ -58,3 +58,17 @@ Savings `UPLOADED` contains both automatic PASS and NEEDS_REVIEW, so the UI cann
 When a status recheck temporarily makes its card inert, a later confirmation dialog cannot rely on the current activeElement for focus return: specify the actual retry trigger explicitly. Test forward and reverse Tab, Escape and focus return after both successful and unsuccessful rechecks.
 
 If a reference service main advances during work, keep the tested base, record the new SHA/change lineage, and rerun relevant safety gates on a separate clean clone. Do not normalize a failing legacy test into PASS or change backend code to fit a frontend phase. Report intentionally added response fields and strict projection equality failures separately from stored administrative decisions.
+
+## Retry-After guidance
+
+Preserve a valid numeric or HTTP-date Retry-After on both fetch and native multipart XHR errors. Applicant 503 guidance states the requested minimum wait before checking server state. Invalid headers fall back to the existing transient-error message; never render raw header/exception text or automatically replay a POST. Explicit server-state reconciliation still precedes a user-confirmed retry. The 120-second response deadline remains unchanged.
+
+## Final review form list
+
+The applicant GET forms list includes paper-eligible forms, including the selected paper-mode form whose online export returns404. Filter final-review previews/counts and submission confirmation only by actual context.paper_forms selections. program.paper_forms is an availability map, not a selection: merging it into the selection hides an online signed form5. Verify both empty selection (five online forms including form5) and selected paperform5 (four online previews; scan listed with uploaded documents).
+
+## Immutable document identity and deletion
+
+SQLite row IDs can be reused after delete/reupload. Treat document_version plus document_id as the observed original identity, including local blob previews and uncertain-upload state reconciliation. Every document DELETE sends the exact quoted If-Match version from the file the user saw; missing metadata must fail before transport and trigger fresh state, never an unconditional delete. HTTP412/428 require fresh server state and a new explicit confirmation. Do not auto-replay a destructive request after conflict. Retain unrelated typed data/selected Files. Versioned original URLs prevent stale links silently aliasing a newly reused row ID. Versions are not authorization credentials; ownership checks still apply.
+
+When switching an administrative consent from paper to online mode, the workspace first reads the current scan and explicitly discloses its current filename and versioned original link in the destructive confirmation. The subsequent DELETE uses exactly that disclosed version. If it changes while the confirmation is open, fail closed and require another current-source confirmation; never silently delete a freshly fetched file behind a generic mode-change prompt.

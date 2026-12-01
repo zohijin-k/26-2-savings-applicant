@@ -1,0 +1,32 @@
+name: Applicant snapshot CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: applicant-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26'
+      - name: Install locked frontend dependencies
+        working-directory: demo/frontend
+        run: npm ci --ignore-scripts --registry=https://registry.npmjs.org/
+      - name: Types, build, lint and all frontend tests
+        working-directory: demo/frontend
+        run: |
+          node node_modules/typescript/bin/tsc -b
+          npm run build
+          npm run lint
+          node --test tests/*.test.ts src/forms/*.test.ts

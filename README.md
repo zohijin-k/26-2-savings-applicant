@@ -1,5 +1,7 @@
 # 두배적금 신청자 프런트엔드
 
+개발팀: **온잇(ON:IT)**.
+
 > `main`: 최종 동기화된 최신 검증 앱 소스. [`history`](https://github.com/zohijin-k/26-2-savings-applicant/tree/history): 최종 동기화 전 코드·폴더·README 원형. 별도 검증한 비공개 Git bundle은 미병합 실험·기술 검증 이력 복원용이며, 기존 PR은 개발·검토·병합 및 기각 기록입니다. [공통 보존·복원 안내](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/26-branch-history-preservation.md). 공식 전체 소스는 [capstone/main](https://github.com/zohijin-k/26-2-capstone)입니다.
 
 > **검증된 최신 코드 스냅샷 (2026-12-02).** 공식 개발·전체 설치·인수인계 기준은 [26-2-capstone/main](https://github.com/zohijin-k/26-2-capstone)입니다. 이 저장소는 `apps/savings-applicant`의 코드와 기존 분리 개발 이력을 함께 보존합니다. 출처 commit: [`3da80b472c97`](https://github.com/zohijin-k/26-2-capstone/tree/3da80b472c973cbec0fb73be5444bfe492c3c4b1/apps/savings-applicant).
@@ -22,7 +24,7 @@
 | [applicant](https://github.com/zohijin-k/26-2-savings-applicant) | 두배적금 신청자 프런트 |
 | [youth](https://github.com/zohijin-k/26-2-youth) | 취업지원패키지·범용 청년사업의 독립 백엔드 + 신청자·담당자 프런트 |
 
-이 저장소의 주 실행 대상은 `demo/frontend`입니다. 두배적금은 **officer의 백엔드 하나(8000)**를 사용하며 applicant(5173)와 officer(5174)가 그 API·DB를 공유합니다. 여기 보존된 `demo/backend`·`engine*`는 분리 당시의 사본으로 **실행하지 않습니다**: `/api/officer/*`에 담당자 인증이 없고, 시연 고정 판독(fixture)이 파일 이름만으로 결과를 내며, 11-26 이후 판독 안전장치(스캔 초본 자동 PASS 제한, 판독 실행 격리, 작업량 한도, 글자층·화면 일치 확인 등)가 없습니다. 최신 백엔드는 officer입니다. youth는 독립 백엔드입니다.
+이 저장소의 주 실행 대상은 `demo/frontend`입니다. 두배적금은 **officer의 백엔드 하나(8000)**를 사용하며 applicant(5173)와 officer(5174)가 그 API·DB를 공유합니다. 여기 보존된 `demo/backend`·`engine*`는 분리 당시의 사본으로 **실행하지 않습니다**: `/api/officer/*`에 담당자 인증이 없고, 시연 고정 판독(fixture)이 파일 이름만으로 결과를 내며, 11-26 이후 판독 안전장치(스캔 초본 자동 PASS 제한, 판독 실행 격리, 작업량 한도, 글자층·화면 일치 확인 등)가 없습니다. 최신 백엔드는 officer입니다. youth는 독립 백엔드입니다. 연결하는 공식 백엔드는 초본 자동 PASS 보류(D10)와 비초본 글자층·출처 미확인 PDF의 자동 PASS 보류(D10-b)를 유지합니다([안전장치](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/04-safety-and-invariants.md)).
 
 ## 프런트 실행
 
@@ -113,11 +115,13 @@ JBAI_API_KEY= JBAI_ALLOW_REAL_DOCS=false PROGRAM_LLM_ENABLED=false python -m pyt
 
 전체 suite에는 별도 모델·합성 글꼴 등 자산이 필요합니다. 합성 글꼴 도구는 `python -m engine_v2.tools.fetch_synth_fonts`이며 출처·사용 조건을 확인한 별도 로컬 자산입니다. 자산 없는 사본의 skip/failure를 숨기거나 hash/시험 규칙을 완화하지 않습니다.
 
-Phase 8 [#17](https://github.com/zohijin-k/26-2-savings-applicant/pull/17)의 기존 결과는 Python **2,606**, 프런트 **98**개 통과(실패·오류·skip 0)입니다. 코드 main의 신청자 재업로드 투영 핵심 **41**개도 확인했습니다. 과거 검증 HEAD와 코드 main의 실행 코드·테스트 동일성을 대조한 결과이며 이번 README 작업의 전체 재실행 결과가 아닙니다. 이 저장소에는 GitHub Actions가 없으므로 hosted CI 성공을 주장하지 않습니다. 기존 Fast Refresh export·bundle·deprecation 경고를 유지합니다.
+Phase 8 [#17](https://github.com/zohijin-k/26-2-savings-applicant/pull/17)의 기존 결과는 Python **2,606**, 프런트 **98**개 통과(실패·오류·skip 0)입니다. 코드 main의 신청자 재업로드 투영 핵심 **41**개도 확인했습니다. 과거 검증 HEAD와 코드 main의 실행 코드·테스트 동일성을 대조한 결과이며 이번 README 작업의 전체 재실행 결과가 아닙니다. 현재 GitHub Actions 검증은 아래 snapshot CI 범위로 구분합니다. 기존 Fast Refresh export·bundle·deprecation 경고를 유지합니다.
+
+**현재 스냅샷 CI:** [Applicant snapshot CI](.github/workflows/snapshot-ci.yml)는 main 대상 pull request와 main push에서 Ubuntu·Node 26으로 잠금 의존성을 설치한 뒤 TypeScript(`tsc -b`)·build·lint와 `tests/*.test.ts`, `src/forms/*.test.ts`를 실행합니다. [2026-12-02 main CI](https://github.com/zohijin-k/26-2-savings-applicant/actions/runs/46876033065)는 통과했습니다. 보존 백엔드·엔진, 실제 OCR, 전체 시스템 E2E를 검증하는 작업은 아니며, 위 Phase 8 수치와 구분합니다. 공식 capstone `apps/savings-applicant`와 앱 코드는 같고 README·스냅샷 메타데이터·이 CI만 별도입니다([MONOREPO_SNAPSHOT.json](MONOREPO_SNAPSHOT.json)).
 
 ## 버전과 release-manifest
 
-11-23 README 정리 직전 확인한 코드 main은 [`a3baa5efe948800568c645c7736f2839f2af3e07`](https://github.com/zohijin-k/26-2-savings-applicant/commit/a3baa5efe948800568c645c7736f2839f2af3e07)입니다. 문서 전용 병합 이후의 현재 main SHA는 [GitHub main 조회](https://api.github.com/repos/zohijin-k/26-2-savings-applicant/commits/main) 또는 아래 명령으로 확인합니다. 문서 커밋 SHA와 코드 검증 기준 SHA를 혼동하지 않습니다. 그 뒤 프런트 변경 PR #21, #22, #24–#26(11-24~11-26)이 병합됐습니다. 현재 기준 버전은 [인수인계 안내](https://github.com/zohijin-k/26-2-capstone/blob/3da80b472c973cbec0fb73be5444bfe492c3c4b1/handoff/README.md#3-기준-버전-이-문서를-쓴-시점의-main)를 봅니다.
+11-23 README 정리 직전 확인한 코드 main은 [`a3baa5efe948800568c645c7736f2839f2af3e07`](https://github.com/zohijin-k/26-2-savings-applicant/commit/a3baa5efe948800568c645c7736f2839f2af3e07)입니다. 현재 main SHA는 [GitHub main 조회](https://api.github.com/repos/zohijin-k/26-2-savings-applicant/commits/main) 또는 아래 명령으로 확인합니다. 문서 커밋 SHA와 코드 검증 기준 SHA를 혼동하지 않습니다. 그 뒤 프런트 변경 PR #21, #22, #24–#26(11-24~11-26)이 병합됐습니다. 최신 동기화·감사 기준은 [인수인계 색인](https://github.com/zohijin-k/26-2-capstone/blob/main/handoff/README.md)을 봅니다.
 
 ```bash
 git rev-parse HEAD

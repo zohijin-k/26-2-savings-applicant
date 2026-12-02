@@ -76,7 +76,13 @@ export interface Finding {
   severity?: 'FAIL' | 'NEEDS_REVIEW'
 }
 
-export type DocStatus = 'UPLOADED' | 'REUPLOAD_REQUIRED'
+export type DocStatus = 'UPLOADED' | 'REUPLOAD_REQUIRED' | 'REVIEW_REQUIRED'
+
+export interface DocumentReviewNotice {
+  code: string
+  message: string
+  how_to_fix: string
+}
 
 export interface UploadedDocument {
   /** Missing on older cached metadata; destructive actions must first refresh. */
@@ -92,6 +98,7 @@ export interface UploadedDocument {
   declared_issue_date: string | null
   status: DocStatus | null
   findings: Finding[]
+  review_notices?: DocumentReviewNotice[]
   extracted: Record<string, string>
   page_index: number | null
   uploaded_at: string

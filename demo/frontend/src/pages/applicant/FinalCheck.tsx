@@ -24,6 +24,7 @@ import Notice from '../../components/Notice.tsx'
 import { Skeleton, SkeletonCard, SkeletonLine } from '../../components/Skeleton.tsx'
 import Spinner from '../../components/Spinner.tsx'
 import StatusBadge from '../../components/StatusBadge.tsx'
+import DocumentReviewNotices from '../../components/DocumentReviewNotices.tsx'
 import { UPLOADED_REVIEW_NOTE } from '../../lib/document-status.ts'
 import useApplicantSubmission from '../../hooks/useApplicantSubmission.ts'
 import useBeforeUnload from '../../hooks/useBeforeUnload.ts'
@@ -213,6 +214,7 @@ export default function FinalCheck({ applicationId, onBack, onForms, onBeforeSub
                   </span>
                   <span className="fcheck__open"><Icon name="eye" size={18} />미리보기</span>
                 </button>
+                <DocumentReviewNotices document={doc} />
               </li>
             ))}
           </ul>

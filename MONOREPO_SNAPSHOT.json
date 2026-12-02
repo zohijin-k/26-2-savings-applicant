@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "official_development_repository": "https://github.com/zohijin-k/26-2-capstone",
-  "source_commit": "a3e3ead33d8e53eb216928015c21b3e57f56dd23",
+  "source_commit": "3da80b472c973cbec0fb73be5444bfe492c3c4b1",
   "source_path": "apps/savings-applicant",
-  "source_git_tree": "689278941070e7786876a57687f3b155194a4cc2",
-  "source_full_tree_sha256": "adbab705c21dd740aa76ac7c2488d38cf754b1b45ed9cf96105c6a745d51d91a",
-  "normalized_tree_sha256": "a255a11fc4e40b8a543e87bd77bc5ee40e137232327564aaee272809177aa421",
+  "source_git_tree": "a13ee78afa6bd49be71a7ca9b64bee5c84947bed",
+  "source_full_tree_sha256": "990c014fb5ac1a1500a72a70fead51d68b666232a98da2304dbf210c68aaa9df",
+  "normalized_tree_sha256": "08ffef39ee1a2ef0c25e6a5d581f661db775eb4b9c703d66452a2d789243c49d",
   "normalization": "Exclude only root README.md for standalone navigation adaptation; all other tracked source files, modes and bytes must agree. Additional snapshot metadata and applicant CI are declared separately.",
   "compatibility_differences": {
     "modified": [
@@ -22,11 +22,13 @@
   "deployment_performed": false,
   "rights_status": "RIGHTS_REVIEW_PENDING",
   "delivery_status": "DELIVERY_PENDING",
-  "previous_sync_main": "bf212773e6868ff8e844ce63256e803f345a305e",
-  "previous_source_commit": "3e1e5f8144bc2f8443dd57d0824a42c9e7b4b088",
+  "previous_sync_main": "943e81666d91f2550040fe3ee2b889d2623c7eee",
+  "previous_source_commit": "a3e3ead33d8e53eb216928015c21b3e57f56dd23",
   "verified_preserve_branches": {
     "preserve/pre-final-sync-20261201": "0f8f548f9bcfa639fe0acf48eeb77a25ccc6be25"
   },
   "sync_date_kst": "2026-12-02",
-  "sync_scope": "Only app changes since capstone 7f283c67 / PR58; previous preservation provenance retained"
+  "sync_scope": "Only app changes since capstone 7f283c67 / PR58; previous preservation provenance retained",
+  "normalized_git_blob_mode_digest": "b761b0882e53230861741c95bba44ced3ce48f76beffafcec75be4780f020418",
+  "synchronized_at_utc": "2026-12-02T10:34:00Z"
 }

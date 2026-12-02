@@ -20,6 +20,7 @@ import Icon from '../../components/Icon.tsx'
 import Notice from '../../components/Notice.tsx'
 import PhoneLink from '../../components/PhoneLink.tsx'
 import StatusBadge from '../../components/StatusBadge.tsx'
+import DocumentReviewNotices from '../../components/DocumentReviewNotices.tsx'
 import { UPLOADED_REVIEW_NOTE } from '../../lib/document-status.ts'
 import { Skeleton, SkeletonLine } from '../../components/Skeleton.tsx'
 import useDelayedFlag from '../../hooks/useDelayedFlag.ts'
@@ -195,6 +196,7 @@ export default function MyPage({ applicationId }: { applicationId: number }) {
                         <td data-label="서류 종류">{doc.detected_doc_type ?? '확인 전'}</td>
                         <td data-label="상태">
                           <StatusBadge status={doc.status ?? 'UPLOADED'} />
+                          <DocumentReviewNotices document={doc} submitted={!draft} />
                         </td>
                         <td data-label="자동으로 읽은 내용">
                           {extracted.length > 0 ? (

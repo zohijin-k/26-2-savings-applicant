@@ -41,6 +41,7 @@ import ProgressBar from '../../components/ProgressBar.tsx'
 import { Skeleton, SkeletonCard, SkeletonLine } from '../../components/Skeleton.tsx'
 import Spinner from '../../components/Spinner.tsx'
 import StatusBadge from '../../components/StatusBadge.tsx'
+import DocumentReviewNotices from '../../components/DocumentReviewNotices.tsx'
 import { UPLOADED_REVIEW_NOTE, uploadAnnouncement } from '../../lib/document-status.ts'
 import { DateTriple } from '../../forms/FormSheet.tsx'
 import { EMPTY_YMD, isCompleteYMD, ymdToISO, type YMD } from '../../forms/ymd.ts'
@@ -466,8 +467,7 @@ function SlotCard({
 
   // 새 파일을 보내는 동안에는 이전 결과 표시를 내리고 진행 상태만 보여 준다.
   const settledPhase = phase === 'uploaded' || phase === 'reupload' || phase === 'replace' || phase === 'failed'
-  const chip = settledPhase && docStatus === 'uploaded' ? <StatusBadge status="UPLOADED" />
-    : settledPhase && docStatus === 'reupload' ? <StatusBadge status="REUPLOAD_REQUIRED" />
+  const chip = settledPhase && doc ? <StatusBadge status={doc.status ?? 'UPLOADED'} />
       : phase === 'queued' ? <span className="badge badge--neutral"><Icon name="clock" size={16} />대기 중</span>
         : phase === 'checking' || phase === 'sending' || phase === 'reading'
           ? <span className="badge badge--info"><span className="spinner spinner--sm dslot__chip-spinner" aria-hidden="true" />확인 중</span>
@@ -568,6 +568,7 @@ function SlotCard({
         </>
       )}
     >
+      <DocumentReviewNotices document={doc} />
       {(Object.keys(doc.extracted).length > 0 || (docStatus === 'reupload' && doc.detected_doc_type)) && (
         <dl className="dl-inline dfile__extract">
           {Object.entries(doc.extracted).map(([key, value]) => (

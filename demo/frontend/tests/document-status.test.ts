@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { APPLICANT_DOCUMENT_STATUS, UPLOADED_REVIEW_NOTE, uploadAnnouncement } from '../src/lib/document-status.ts'
+import { APPLICANT_DOCUMENT_STATUS, UPLOADED_REVIEW_NOTE, uploadAnnouncement, reviewNoticeFix } from '../src/lib/document-status.ts'
 
 // #23: UPLOADED는 자동 확인 적합(PASS)과 담당자 확인 필요(NEEDS_REVIEW)를 함께 담는다.
 // 화면은 둘을 구별할 수 없으므로 UPLOADED를 적합 판정처럼 보이면 안 된다.
@@ -44,4 +44,31 @@ test('upload cards and progress no longer paint or count uploads as completed ap
     const source = readFileSync(new URL(`../src/pages/applicant/${screen}`, import.meta.url), 'utf8')
     assert.match(source, /UPLOADED_REVIEW_NOTE/, `${screen} shows the fixed review note`)
   }
+})
+
+// Final submission audit: uncertain document reads need a visible, nonblocking state.
+test('uncertain reads have a distinct original-check badge and announcement', () => {
+  assert.deepEqual(APPLICANT_DOCUMENT_STATUS.REVIEW_REQUIRED,
+    { label: '원본 확인 필요', icon: 'info', className: 'status-badge' })
+  assert.equal(uploadAnnouncement('주민등록초본', 'REVIEW_REQUIRED'), '주민등록초본 원본 확인이 필요합니다. 안내를 확인해 주세요.')
+  assert.doesNotMatch(APPLICANT_DOCUMENT_STATUS.REVIEW_REQUIRED.label, APPROVAL_WORDS)
+})
+
+test('every document screen renders the same per-document original-check guidance', () => {
+  for (const screen of ['FinalCheck.tsx', 'MyPage.tsx', 'DocumentUpload.tsx']) {
+    const source = readFileSync(new URL(`../src/pages/applicant/${screen}`, import.meta.url), 'utf8')
+    assert.match(source, /<DocumentReviewNotices document=\{doc\}/, `${screen} renders each document notice`)
+  }
+  const upload = readFileSync(new URL('../src/pages/applicant/DocumentUpload.tsx', import.meta.url), 'utf8')
+  assert.match(upload, /<StatusBadge status=\{doc\.status \?\? 'UPLOADED'\}/, 'upload retains the server public status')
+})
+
+test('submitted notice keeps original review guidance without offering another upload', () => {
+  const draftFix = '이대로 제출할 수 있습니다. 다른 사람의 서류라면 바꿔 올려 주세요.'
+  assert.equal(reviewNoticeFix(draftFix, false), draftFix)
+  const submittedFix = reviewNoticeFix(draftFix, true)
+  assert.equal(submittedFix, '제출한 서류는 담당자가 원본을 확인합니다. 수정이 필요하면 문의처로 연락해 주세요.')
+  assert.doesNotMatch(submittedFix, /이대로 제출|바꿔 올려|다시 올려/)
+  const page = readFileSync(new URL('../src/pages/applicant/MyPage.tsx', import.meta.url), 'utf8')
+  assert.match(page, /<DocumentReviewNotices document=\{doc\} submitted=\{!draft\}/)
 })

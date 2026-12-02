@@ -48,8 +48,8 @@ precheckFile(file: File, pdf: PdfProbe, previewUrl?: string): Promise<Precheck>
   seconds and an estimate labelled `예상`. No percentage and no invented sub-steps for the server phase.
 - sessionStorage (tab-scoped) holds only: `applicant.declaredDates.{applicationId}` (slot key → typed issue date) and
   `applicant.seenReupload.{applicationId}` (document id + reason code already shown in the auto-opened dialog).
-- Applicant projection rules are unchanged: two status labels, ten allowlisted reason codes, fixed guidance copy, no raw
-  findings (see [Applicant PDF Workspace](./pdf-form-workspace.md) and `../backend/applicant-submission.md`).
+- Applicant status distinguishes file receipt, original-check guidance and confirmed repair. Review-only guidance stays
+  nonblocking; only confirmed public repair codes open the reupload dialog. See [Applicant Mutation UX](./applicant-ux-contract.md).
 
 ## 4. Validation & Error Matrix
 

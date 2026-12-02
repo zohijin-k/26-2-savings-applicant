@@ -8,7 +8,7 @@ const CODES = [
   'DOCUMENT_ISSUED_TOO_EARLY', 'DOCUMENT_ISSUED_AFTER_APPLICATION',
   'IDENTITY_MISMATCH', 'IMAGE_RESOLUTION_TOO_LOW', 'LOW_IMAGE_QUALITY',
   'PAGES_INCOMPLETE', 'UNREADABLE_FILE', 'MISSING_ADDRESS_DATES',
-  'MISSING_BILLING_MONTHS', 'WRONG_DOCUMENT_TYPE',
+  'MISSING_BILLING_MONTHS', 'WRONG_DOCUMENT_TYPE', 'DECLARED_DATE_MISMATCH', 'MISSING_REQUIRED_FIELD',
 ]
 
 function finding(code: string, severity: Finding['severity'] = 'FAIL'): Finding {
@@ -19,7 +19,7 @@ function issuer(url: string): Parameters<typeof issuerLink>[0] {
   return { issuer: '가상 발급처', issuer_url: url }
 }
 
-test('the public guidance covers exactly the agreed ten reupload codes', () => {
+test('the public guidance covers exactly the public reupload codes including the confirmed entered-date mismatch', () => {
   assert.deepEqual(Object.keys(REUPLOAD_GUIDANCE).sort(), [...CODES].sort())
 })
 
